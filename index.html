@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusDesk — Student Management System</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Sign-in View -->
+  <main id="auth-view" class="auth-shell">
+    <section class="auth-card" aria-labelledby="auth-heading">
+      <div class="brand-badge">
+        <span class="brand-icon" aria-hidden="true">CD</span>
+        <div>
+          <strong>CampusDesk</strong>
+          <small>Student records</small>
+        </div>
+      </div>
+      <h1 id="auth-heading">Administrator Sign In</h1>
+      <p class="muted">Sign in to access the shared PostgreSQL student directory, enrolment summaries, and backup tools.</p>
+      <form id="login-form" novalidate>
+        <label for="admin-password">Administrator Password</label>
+        <input id="admin-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter administrator password" />
+        <p id="login-error" class="error-banner" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary btn-block" id="login-btn">Sign in to Workspace</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Workspace View -->
+  <div id="workspace-view" class="workspace-layout" hidden>
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <span class="brand-icon" aria-hidden="true">CD</span>
+        <div>
+          <div class="brand-title">CampusDesk</div>
+          <div class="brand-sub">Student records</div>
+        </div>
+      </div>
+
+      <nav class="nav-group">
+        <span class="nav-label">WORKSPACE</span>
+        <button type="button" class="nav-item" data-tab="overview">Overview</button>
+        <button type="button" class="nav-item active" data-tab="students">Students</button>
+        <button type="button" class="nav-item" data-tab="departments">Departments</button>
+      </nav>
+
+      <nav class="nav-group">
+        <span class="nav-label">TOOLS</span>
+        <button type="button" class="nav-item" data-tab="backups">Data &amp; backups</button>
+      </nav>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="breadcrumbs">Workspace &rsaquo; <span id="active-crumb">Students</span></div>
+        <div class="topbar-actions">
+          <span id="current-date" class="date-pill"></span>
+          <button type="button" id="logout-btn" class="btn btn-outline">Sign out</button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <section class="hero-banner">
+          <div>
+            <h1>Student management</h1>
+            <p>Keep enrollment, contact details, and student records organized.</p>
+            <button type="button" id="open-add-modal-btn" class="btn btn-accent">+ Add student</button>
+          </div>
+        </section>
+
+        <section class="stats-grid" aria-label="Enrolment Summary">
+          <article class="stat-card">
+            <span class="stat-label">Total students</span>
+            <strong id="stat-total" class="stat-value">0</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Departments</span>
+            <strong id="stat-departments" class="stat-value">0</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Active students</span>
+            <strong id="stat-active" class="stat-value">0</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Semesters</span>
+            <strong id="stat-semesters" class="stat-value">0</strong>
+          </article>
+        </section>
+
+        <section id="tab-students" class="panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2>Student directory</h2>
+              <span id="record-count-badge" class="count-pill">0 records</span>
+            </div>
+            <div class="panel-actions">
+              <button type="button" id="refresh-btn" class="btn btn-outline">Refresh</button>
+              <button type="button" id="export-csv-btn" class="btn btn-outline">Export CSV</button>
+            </div>
+          </div>
+
+          <div class="filters-bar">
+            <input type="search" id="search-input" placeholder="Search by name, ID, or email" aria-label="Search students" />
+            <select id="department-filter" aria-label="Filter by department">
+              <option value="">All departments</option>
+            </select>
+            <select id="semester-filter" aria-label="Filter by semester">
+              <option value="">All semesters</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table class="directory-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Student ID</th>
+                  <th>Department</th>
+                  <th>Semester</th>
+                  <th>Status</th>
+                  <th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="student-tbody"></tbody>
+            </table>
+          </div>
+
+          <div id="empty-state" class="empty-state" hidden>
+            <p>No matching student records found.</p>
+          </div>
+
+          <div class="pagination-bar" id="pagination-bar">
+            <span id="pagination-info" class="muted">Showing 0–0 of 0</span>
+            <div class="pagination-controls">
+              <button type="button" id="prev-page-btn" class="btn btn-outline btn-sm">Previous</button>
+              <button type="button" id="next-page-btn" class="btn btn-outline btn-sm">Next</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-overview" class="panel" hidden>
+          <h2>Enrolment Overview</h2>
+          <p class="muted">Distribution of students across academic status and semesters.</p>
+          <div id="overview-breakdown" class="breakdown-grid"></div>
+        </section>
+
+        <section id="tab-departments" class="panel" hidden>
+          <h2>Department Directory</h2>
+          <p class="muted">Click a department to filter the student list.</p>
+          <div id="department-cards" class="breakdown-grid"></div>
+        </section>
+
+        <section id="tab-backups" class="panel" hidden>
+          <h2>Data &amp; Backups</h2>
+          <p class="muted">Export portable JSON or CSV snapshots, or merge a validated JSON backup file into PostgreSQL.</p>
+          <div class="backup-actions">
+            <button type="button" id="export-json-btn" class="btn btn-primary">Download JSON Backup</button>
+            <button type="button" id="export-csv-backup-btn" class="btn btn-outline">Download CSV Spreadsheet</button>
+          </div>
+          <hr class="divider" />
+          <form id="import-json-form" class="import-box">
+            <label for="backup-file-input"><strong>Restore / Merge JSON Backup</strong></label>
+            <p class="muted">Validates all records before committing in a single database transaction.</p>
+            <input type="file" id="backup-file-input" accept=".json,application/json" required />
+            <button type="submit" class="btn btn-accent">Validate &amp; Merge Backup</button>
+            <p id="import-feedback" class="feedback-msg" role="status"></p>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Modal -->
+  <dialog id="student-modal" class="modal">
+    <form id="student-form" method="dialog" novalidate>
+      <div class="modal-header">
+        <h3 id="modal-title">Add Student</h3>
+        <button type="button" id="close-modal-btn" class="icon-btn" aria-label="Close">&times;</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="field-studentId">Student ID *</label>
+          <input id="field-studentId" name="studentId" required placeholder="e.g., STU-1001" />
+        </div>
+        <div class="form-field">
+          <label for="field-name">Full Name *</label>
+          <input id="field-name" name="name" required placeholder="e.g., Maya Patel" />
+        </div>
+        <div class="form-field">
+          <label for="field-department">Department *</label>
+          <input id="field-department" name="department" required placeholder="e.g., Computer Science" />
+        </div>
+        <div class="form-field">
+          <label for="field-semester">Semester *</label>
+          <input id="field-semester" name="semester" required placeholder="e.g., Semester 4" />
+        </div>
+        <div class="form-field">
+          <label for="field-status">Enrolment Status *</label>
+          <select id="field-status" name="status">
+            <option value="Active">Active</option>
+            <option value="On Leave">On Leave</option>
+            <option value="Graduated">Graduated</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="field-email">Email</label>
+          <input id="field-email" name="email" type="email" placeholder="maya.patel@campus.example" />
+        </div>
+        <div class="form-field">
+          <label for="field-phone">Phone</label>
+          <input id="field-phone" name="phone" placeholder="+91 98765 43210" />
+        </div>
+        <div class="form-field full-span">
+          <label for="field-address">Address</label>
+          <textarea id="field-address" name="address" rows="2" placeholder="Residential address"></textarea>
+        </div>
+      </div>
+      <p id="form-error" class="error-banner" role="alert" hidden></p>
+      <div class="modal-footer">
+        <button type="button" id="cancel-modal-btn" class="btn btn-outline">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="save-student-btn">Save Record</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Full Record Inspection Modal -->
+  <dialog id="inspect-modal" class="modal">
+    <div class="modal-header">
+      <h3 id="inspect-title">Student Details</h3>
+      <button type="button" id="close-inspect-btn" class="icon-btn" aria-label="Close">&times;</button>
+    </div>
+    <dl id="inspect-details" class="details-list"></dl>
+    <div class="modal-footer">
+      <button type="button" id="done-inspect-btn" class="btn btn-primary">Close</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>

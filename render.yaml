@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: campusdesk-api
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: campusdesk-db
+          property: connectionString
+
+databases:
+  - name: campusdesk-db
+    databaseName: campusdesk
+    user: campusdesk_user
+    plan: free
